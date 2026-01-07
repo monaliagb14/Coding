@@ -1,0 +1,78 @@
+//Fetch and Display Data
+import React, { useState, useEffect } from 'react';
+
+const API_URL = "https://api.first.org/v1/get-countries";
+
+function App() {
+  
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error,setError] = useState(null);
+  
+  useEffect(() => {
+    let isMounted = true;
+    
+    const fetchCountries = async() => {
+      try {
+        setLoading(true);
+        const response = await fetch(API_URL);
+        if(!response.ok){
+          throw new Error("Failed to fetch");
+        }
+        const result = await response.json();
+        if(isMounted && result?.data){
+          setData(Object.values(result.data));
+        }
+      }catch(err){
+        if(isMounted){
+          setError(err.message);
+        }
+      }
+      finally{
+        if(isMounted){
+          setLoading(false);
+        }
+      }
+    };
+    fetchCountries();
+    
+    return () => {
+      isMounted = false; 
+    };
+  },[]);
+  
+  if(loading){
+    return <div>Data is Loading...</div>;
+  }
+  
+  if(error){
+    return <div>Error: {error}</div>;
+  }
+  
+  if(data.length === 0){
+    return <div>No data found</div>;
+  }
+  
+  return(
+    <table border = "1">
+      <thead>
+        <tr>
+          <th>Country Code</th>
+          <th>Country Name</th>
+          <th>Region</th>
+        </tr>
+      </thead>
+      <tbody>
+        {data.map((country) => (
+        <tr key={country.country}>
+          <td>{country.country}</td>
+          <td>{country.country_name}</td>
+          <td>{country.region}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+ );
+}
+
+export default App;
