@@ -16,7 +16,7 @@ function App() {
       try {
         setLoading(true);
         const response = await fetch(API_URL);
-        if(!response.ok){
+        if(!response.headers.get("content-type")?.includes("application/json")){
           throw new Error("Failed to fetch");
         }
         const result = await response.json();
@@ -76,3 +76,4 @@ function App() {
 }
 
 export default App;
+
